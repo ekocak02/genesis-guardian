@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guardian contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "version", "authority", "date", "outputs", "sources", "requirements"],
+  "properties": {
+    "task": {"$ref": "#/$defs/text"},
+    "version": {"type": "integer", "const": 1},
+    "authority": {"$ref": "#/$defs/text"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10},
+    "outputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/filename"}
+    },
+    "sources": {"$ref": "#/$defs/manifest"},
+    "requirements": {
+      "type": "array",
+      "uniqueItems": true,
+      "contains": {"type": "object", "properties": {"required": {"const": true}}, "required": ["required"]},
+      "items": {"$ref": "#/$defs/requirement"}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "filename": {
+      "$ref": "#/$defs/text",
+      "not": {"anyOf": [{"enum": [".", ".."]}, {"pattern": "[/\\\\:\\u0000-\\u001f\\u007f-\\u009f]"}]}
+    },
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64},
+    "manifest": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/hash"}
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "required", "severity", "verifier", "version", "expected"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "required": {"type": "boolean"},
+        "severity": {"enum": ["critical", "major", "minor", "advisory"]},
+        "verifier": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"},
+        "expected": true
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirement", "verifier", "version", "binding", "status", "observed", "location", "reason", "limitations"],
+      "properties": {
+        "requirement": {"$ref": "#/$defs/text"},
+        "verifier": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"},
+        "binding": {
+          "$ref": "#/$defs/hash",
+          "description": "Digest of an object with binding set to the run binding and requirement set to this row's requirement ID."
+        },
+        "status": {"enum": ["PASS", "FAIL", "UNKNOWN", "SKIPPED", "ERROR", "CONFLICT", "STALE"]},
+        "observed": true,
+        "location": {"$ref": "#/$defs/text"},
+        "reason": {"$ref": "#/$defs/text"},
+        "limitations": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+      }
+    }
+  }
+}
