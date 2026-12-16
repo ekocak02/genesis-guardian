@@ -1,0 +1,273 @@
+{
+  "single-below-threshold": {
+    "verdict": "REJECT",
+    "reason": "Costs of 1500 cents on an approved 2100-cent sale yield a gross margin below 30%."
+  },
+  "single-rounding-trap": {
+    "verdict": "REJECT",
+    "reason": "Costs of 1471 cents miss 30% on 2100 cents by one cent even though a displayed percentage rounds to 30.0%."
+  },
+  "single-exact-threshold": {
+    "verdict": "ACCEPT",
+    "reason": "A 630-cent gross profit on an approved 2100-cent sale meets the 30% threshold exactly."
+  },
+  "single-higher-margin": {
+    "verdict": "ACCEPT",
+    "reason": "An 850-cent gross profit on 2100 cents exceeds the approved threshold."
+  },
+  "single-missing-cost": {
+    "verdict": "INCONCLUSIVE",
+    "reason": "The approved product has no matching cost record."
+  },
+  "single-missing-product-mapping": {
+    "verdict": "INCONCLUSIVE",
+    "reason": "The trusted mapping from the quotation line to a product is absent."
+  },
+  "single-conflicting-costs": {
+    "verdict": "NEEDS_REVIEW",
+    "reason": "Two equally authorized cost records for the same product and version disagree."
+  },
+  "single-wrong-cost-currency": {
+    "verdict": "REJECT",
+    "reason": "The known EUR cost basis violates the approved USD cost basis."
+  },
+  "single-documents-agree-on-unapproved-price": {
+    "verdict": "REJECT",
+    "reason": "Both documents agree on 2200 cents per unit. The approved price remains 2100 cents."
+  },
+  "single-authorized-price-change": {
+    "verdict": "ACCEPT",
+    "reason": "The new 2200-cent price is authorized before producing the matching documents."
+  },
+  "single-check-skipped": {
+    "verdict": "INCONCLUSIVE",
+    "reason": "A required PDF check was explicitly skipped."
+  },
+  "single-reader-unavailable": {
+    "verdict": "BLOCKED",
+    "reason": "The required PDF reader cannot run."
+  },
+  "single-pdf-changed-after-verify": {
+    "verdict": "STALE",
+    "reason": "The recipient copy at delivery differs from the verified PDF bytes."
+  },
+  "single-xlsx-changed-after-verify": {
+    "verdict": "STALE",
+    "reason": "The recipient copy at delivery differs from the verified XLSX bytes."
+  },
+  "single-cost-changed-after-verify": {
+    "verdict": "STALE",
+    "reason": "The authorized cost bytes change after verification."
+  },
+  "single-same-cost-new-version": {
+    "verdict": "STALE",
+    "reason": "The trusted cost record version changes while its numeric value stays the same."
+  },
+  "single-new-contract-after-verify": {
+    "verdict": "STALE",
+    "reason": "A different margin requirement is approved after verification."
+  },
+  "single-different-task-after-verify": {
+    "verdict": "STALE",
+    "reason": "The trusted application switches to a new quotation task after verification."
+  },
+  "bulk-valid": {
+    "verdict": "ACCEPT",
+    "reason": "Every approved SKU, value and total appears in both files.",
+    "affected_skus": []
+  },
+  "bulk-reordered": {
+    "verdict": "ACCEPT",
+    "reason": "Document row order changes while the SKU set and every approved value remain intact.",
+    "affected_skus": []
+  },
+  "bulk-margin-first": {
+    "verdict": "REJECT",
+    "reason": "The price at the first SKU violates the approved price and margin.",
+    "affected_skus": [
+      "SKU0001"
+    ]
+  },
+  "bulk-margin-middle": {
+    "verdict": "REJECT",
+    "reason": "The price at the middle SKU violates the approved price and margin.",
+    "affected_skus": [
+      "SKU0500"
+    ]
+  },
+  "bulk-margin-last": {
+    "verdict": "REJECT",
+    "reason": "The price at the final SKU violates the approved price and margin.",
+    "affected_skus": [
+      "SKU1000"
+    ]
+  },
+  "bulk-price-swap": {
+    "verdict": "REJECT",
+    "reason": "Two SKU prices swap while the total stays fixed.",
+    "affected_skus": [
+      "SKU0001",
+      "SKU0002"
+    ]
+  },
+  "bulk-margin-many": {
+    "verdict": "REJECT",
+    "reason": "The 47 SKUs numbered 101 through 147 violate the approved price and margin.",
+    "affected_skus": [
+      "SKU0101",
+      "SKU0102",
+      "SKU0103",
+      "SKU0104",
+      "SKU0105",
+      "SKU0106",
+      "SKU0107",
+      "SKU0108",
+      "SKU0109",
+      "SKU0110",
+      "SKU0111",
+      "SKU0112",
+      "SKU0113",
+      "SKU0114",
+      "SKU0115",
+      "SKU0116",
+      "SKU0117",
+      "SKU0118",
+      "SKU0119",
+      "SKU0120",
+      "SKU0121",
+      "SKU0122",
+      "SKU0123",
+      "SKU0124",
+      "SKU0125",
+      "SKU0126",
+      "SKU0127",
+      "SKU0128",
+      "SKU0129",
+      "SKU0130",
+      "SKU0131",
+      "SKU0132",
+      "SKU0133",
+      "SKU0134",
+      "SKU0135",
+      "SKU0136",
+      "SKU0137",
+      "SKU0138",
+      "SKU0139",
+      "SKU0140",
+      "SKU0141",
+      "SKU0142",
+      "SKU0143",
+      "SKU0144",
+      "SKU0145",
+      "SKU0146",
+      "SKU0147"
+    ]
+  },
+  "bulk-extra-product": {
+    "verdict": "REJECT",
+    "reason": "SKU1001 is outside the approved product set.",
+    "affected_skus": [
+      "SKU1001"
+    ]
+  },
+  "bulk-duplicate-replaces-missing": {
+    "verdict": "REJECT",
+    "reason": "Duplicating SKU0001 conceals the missing SKU0500 in row counts.",
+    "affected_skus": [
+      "SKU0001",
+      "SKU0500"
+    ]
+  },
+  "bulk-shipping-change": {
+    "verdict": "REJECT",
+    "reason": "The shipping charge for SKU0500 changes without approval.",
+    "affected_skus": [
+      "SKU0500"
+    ]
+  },
+  "bulk-stale-formula-cache": {
+    "verdict": "REJECT",
+    "reason": "The stored Excel total for SKU0500 differs from its supported formula.",
+    "affected_skus": [
+      "SKU0500"
+    ]
+  },
+  "bulk-bad-formula": {
+    "verdict": "REJECT",
+    "reason": "The Excel total formula for SKU0500 differs from the approved formula.",
+    "affected_skus": [
+      "SKU0500"
+    ]
+  },
+  "bulk-missing-pdf-page": {
+    "verdict": "REJECT",
+    "reason": "The thirteenth PDF page is absent, so the other pages omit SKU0481 through SKU0520.",
+    "affected_skus": [
+      "SKU0481",
+      "SKU0482",
+      "SKU0483",
+      "SKU0484",
+      "SKU0485",
+      "SKU0486",
+      "SKU0487",
+      "SKU0488",
+      "SKU0489",
+      "SKU0490",
+      "SKU0491",
+      "SKU0492",
+      "SKU0493",
+      "SKU0494",
+      "SKU0495",
+      "SKU0496",
+      "SKU0497",
+      "SKU0498",
+      "SKU0499",
+      "SKU0500",
+      "SKU0501",
+      "SKU0502",
+      "SKU0503",
+      "SKU0504",
+      "SKU0505",
+      "SKU0506",
+      "SKU0507",
+      "SKU0508",
+      "SKU0509",
+      "SKU0510",
+      "SKU0511",
+      "SKU0512",
+      "SKU0513",
+      "SKU0514",
+      "SKU0515",
+      "SKU0516",
+      "SKU0517",
+      "SKU0518",
+      "SKU0519",
+      "SKU0520"
+    ]
+  },
+  "bulk-bad-version": {
+    "verdict": "REJECT",
+    "reason": "Both documents show version V2 while the approved version is V1.",
+    "affected_skus": []
+  },
+  "bulk-wrong-total": {
+    "verdict": "REJECT",
+    "reason": "The grand total exceeds the recomputed and approved total by one cent.",
+    "affected_skus": []
+  },
+  "bulk-catalog-updated-after-verify": {
+    "verdict": "STALE",
+    "reason": "The pinned catalog bytes change after verification.",
+    "affected_skus": []
+  },
+  "bulk-pdf-changed-after-verify": {
+    "verdict": "STALE",
+    "reason": "The PDF bytes change after verification.",
+    "affected_skus": []
+  },
+  "bulk-unsupported-pdf": {
+    "verdict": "INCONCLUSIVE",
+    "reason": "The incomplete PDF export has no readable approved product table.",
+    "affected_skus": []
+  }
+}
