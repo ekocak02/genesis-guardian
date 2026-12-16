@@ -67,6 +67,13 @@ The JSON CLI reads one trusted request on stdin. Use `python3 -m genesis_guardia
 
 ## Examples and limits
 
+For a quick demonstration on Linux with Poppler, run these from the checkout. The first command identifies 47 affected products and exits with status 1. The second checks a workbook with a stale cached total, refreshes one cell and verifies all 1,000 products again. Neither command creates a delivery directory unless you supply `--destination` with a fresh path.
+
+```sh
+python3 -B -m examples.bulk margin-many
+python3 -B -m examples.bulk stale-formula-cache --repair
+```
+
 | Scenario | What it checks |
 |---|---|
 | [Single quote](docs/tribunal.md) | A fixed WORKBENCH template, unit price, quantity, total, independent cost and margin |
@@ -82,4 +89,4 @@ python3 -B -m unittest discover -s tests -v
 uv --offline --no-config build
 ```
 
-Inspect skips separately and run only the preapproved test suite. The offline build expects a compatible uv build backend. Check the source examples from a checkout or source archive. [MIT license](LICENSE)
+The document tests require Poppler at `/usr/bin/pdftotext`. Inspect skips separately. The offline build expects a compatible uv build backend. Run the [delivery benchmark](benchmarks/README.md) with the optional producer checkout and synthetic inputs to compare all three decision methods. Examples, documentation and tests are included in the source archive. [MIT license](LICENSE)

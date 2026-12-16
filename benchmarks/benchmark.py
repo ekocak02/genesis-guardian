@@ -338,7 +338,7 @@ def main():
     expected_bytes = args.expected.read_bytes()
     expected = json.loads(expected_bytes)
     material = input_snapshot(fixtures, hands)
-    with TemporaryDirectory(prefix='guardian-bench-', dir=HERE) as directory:
+    with TemporaryDirectory(prefix='guardian-bench-') as directory:
         cases_dir = Path(directory)
         prepared = prepare(cases_dir, fixtures, hands)
         cases = benchmark(cases_dir, prepared['cases'], expected, args.cold, args.warm)
