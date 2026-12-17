@@ -209,6 +209,18 @@ class TribunalTests(unittest.TestCase):
                 self.assertEqual(check["status"], "FAIL")
                 self.assertIn(violation, check["observed"]["violations"])
 
+    def test_template_reason_distinguishes_unchanged_and_wrong_terms(self):
+        for price in (2100, 2200):
+            with self.subTest(price=price):
+                # Move the heading one point without changing any extracted text.
+                pdf = _pdf(price=price).replace(b"72 721 Tm", b"72 720 Tm")
+                check = self.observe("offer-pdf", files={"offer-revised.pdf": pdf})
+                self.assertEqual(check["status"], "FAIL")
+                self.assertIn("offer-pdf.template", check["observed"]["violations"])
+                self.assertIn("template", check["reason"])
+                self.assertEqual("price_cents" in check["observed"]["violations"], price != 2100)
+                self.assertEqual("price_cents" in check["reason"], price != 2100)
+
     def test_missing_pdf_reader_is_an_error(self):
         with patch("genesis_guardian.tribunal._PDFTOTEXT", "/nonexistent/guardian/pdftotext"):
             result = self.observe("offer-pdf")

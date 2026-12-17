@@ -142,8 +142,13 @@ def _quote_result(expected, actual, violations, location, limitations):
     violations = violations + [key for key in _QUOTE_FIELDS if expected[key] != actual[key]]
     observed = actual | {"violations": sorted(set(violations))}
     if violations:
-        return _evidence("FAIL", observed, location,
-                         "Quotation differs from the approved terms or calculation.", limitations)
+        reason = "Quotation differs from the approved terms or calculation."
+        if any(key.endswith(".template") for key in violations):
+            reason = "Document differs from the supported template."
+            other = [key for key in observed["violations"] if not key.endswith(".template")]
+            if other:
+                reason += " Additional violations: " + ", ".join(other)
+        return _evidence("FAIL", observed, location, reason, limitations)
     return _evidence("PASS", observed, location, "Quotation matches the approved terms.", limitations)
 
 
