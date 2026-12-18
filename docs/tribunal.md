@@ -4,21 +4,39 @@ Tribunal checks a single pre-tax USD quotation for a known product. The trusted 
 
 ## Run the local example
 
-Use Python 3.11 or newer and the existing Linux Poppler tools at `/usr/bin/pdftotext` and `/usr/bin/pdftoppm`. The example generates a new private WORKBENCH using the neighboring HANDS checkout. Tribunal's verifiers use Python's standard library and `pdftotext`. The example uses no model or network service.
+Use Python 3.11 or newer and the existing Linux Poppler tools at `/usr/bin/pdftotext` and `/usr/bin/pdftoppm`. The example generates a new private WORKBENCH using the neighboring HANDS 0.1.1 checkout (`c2301fc673d6033849432f5af6a96aaff0f0a760`) and the four synthetic archived inputs bundled in `examples/glassbox`. Tribunal's verifiers use Python's standard library and `pdftotext`. The example uses no model or network service.
 
 From the `genesis-guardian` checkout, use an application-owned directory on the same filesystem as the recipient directory. Choose new paths for the private and recipient directories.
 
 ```bash
 export PYTHONPATH="$PWD:$PWD/../genesis-hands:$PWD/../genesis-hands/examples"
+work=$(mktemp -d)
 python3 -B examples/tribunal.py \
-  --fixtures ../orkestrator/hands/goal/glass-documents/sources \
-  --private /path/to/local/tribunal-private \
-  --recipient /path/to/local/tribunal-recipient
+  --fixtures examples/glassbox \
+  --private "$work/private" \
+  --recipient "$work/recipient"
 ```
 
-The default quote is 100 units at 21.00 USD each, for a total of 2,100.00 USD. The default cost of 14.70 USD yields exactly 30% gross margin. The recipient gets only `sales.xlsx` and `offer-revised.pdf`. The private application directory holds the producer's full WORKBENCH, receipt, cost records, contract and decision. An exit code of zero means that the host also published the approved copy.
+The default quote is 100 units at 21.00 USD each, for a total of 2,100.00 USD. The default cost of 14.70 USD yields exactly 30% gross margin. The recipient gets only `sales.xlsx` and `offer-revised.pdf`. The private application directory holds the producer's full WORKBENCH, receipt, cost records, contract and decision. The example saves the verification report in `authority/decision.json` before attempting publication. It records the outcome separately in `authority/delivery.json`. After publication the application reopens the recipient directory, compares every name and byte with the verified files and records `receiver_sha256`. This evidence covers one trusted local host and filesystem. An external receiver needs its own acknowledgment and durable reconciliation.
 
 Run with new paths and `--cost-cents 1500` to see the rejection at 28.57% gross margin. With a fresh approval for a price of 22.00 USD, pass `--price-usd 22 --cost-cents 1500` to produce and verify a new quote. The verifier itself has no price-setting authority.
+
+### Reproduce the one-cent boundary
+
+Keep the environment and scratch directory from above. The CLI accepts whole dollars (integer receipt) or exactly two decimal places (fixed-point string receipt). Both forms bind integer cents to Guardian. At 18.00 USD cost and 30% minimum margin, 25.71 fails and 25.72 passes.
+
+```bash
+python3 -B examples/tribunal.py --fixtures examples/glassbox --cost-cents 1800 \
+  --price-usd 25.71 --private "$work/low" --recipient "$work/rejected"
+# Expected exit 1, gross-margin FAIL and no rejected directory.
+python3 -B examples/tribunal.py --fixtures examples/glassbox --cost-cents 1800 \
+  --price-usd 25.72 --private "$work/high" --recipient "$work/accepted"
+cmp "$work/high/producer/workbench/sales.xlsx" "$work/accepted/sales.xlsx"
+cmp "$work/high/producer/workbench/offer-revised.pdf" "$work/accepted/offer-revised.pdf"
+python3 -B tests/check_workbench.py -v
+```
+
+The last command runs five mandatory integration tests separately from standalone discovery. It also changes the cost to 18.01 after acceptance and checks for `STALE` without publication. After fresh verification at 18.00 it checks the recipient bytes and attempts a second delivery to a new path using the same acceptance. The host must return `BLOCKED` and leave that path absent.
 
 ## Supply your own WORKBENCH output
 

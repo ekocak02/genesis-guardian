@@ -1,0 +1,42 @@
+name: Guardian
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  tribunal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: genesis-guardian
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ekocak02/genesis-hands
+          ref: c2301fc673d6033849432f5af6a96aaff0f0a760 # 0.1.1
+          path: genesis-hands
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Provision Poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          test -x /usr/bin/pdftotext
+          test -x /usr/bin/pdftoppm
+      - name: Standalone suite
+        working-directory: genesis-guardian
+        run: python -B -m unittest discover -s tests -v
+      - name: Require all WORKBENCH v2 cases
+        working-directory: genesis-guardian
+        shell: bash
+        run: |
+          export PYTHONPATH="$PWD:$PWD/../genesis-hands:$PWD/../genesis-hands/examples"
+          python -B tests/check_workbench.py -v 2>&1 | tee gate.log
+          for case in 2571_rejected_by_margin_only 2572_accepted_and_read_back integer_receipt invalid_prices stale_and_one_use; do
+            grep -F "test_$case (" gate.log | grep -E ' \.\.\. ok$'
+          done
